@@ -117,9 +117,22 @@ El encabezado Cache-Control define cómo los navegadores y las cachés intermedi
 Ten en cuenta que «no-cache» no impide el almacenamiento en caché; permite que las cachés almacenen respuestas. Requiere una revalidación con el servidor de origen antes de su reutilización`
 
 * Referencias
-  
-## Expect-CT
+  https://developer.mozilla.org/es/docs/Web/HTTP/Headers/Cache-Control
+
+  https://cwe.mitre.org/data/definitions/200.html
+
 ## Permissions-Policy
+Permissions-Policy te permite controlar qué orígenes pueden utilizar qué funciones del navegador, tanto en la página de nivel superior como en los marcos incrustados. Para cada función controlada por Feature Policy, la función solo se habilita en el documento o marco actual si su origen coincide con la lista de orígenes permitidos. Esto significa que puedes configurar tu sitio para que nunca permita que se activen la cámara o el micrófono. Esto evita que una inyección, por ejemplo, un XSS, active la cámara, el micrófono u otra función del navegador.
+* Recomendación
+Configúralo y desactiva todas las funciones que tu sitio no necesite, o permítelas únicamente para los dominios autorizados:
+
+`Permissions-Policy: geolocation=(), camera=(), microphone=()`
+
+NOTA: En este ejemplo se desactivan la geolocalización, la cámara y el micrófono para todos los dominios.
+* Referencias
+https://owasp.org/Top10/A05_2021-Security_Misconfiguration/
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Feature-Policy
+
 ## Referrer-Policy
 El encabezado `Referer` es un encabezado de solicitud que indica el sitio del que proviene el tráfico. Si no se implementan medidas de prevención adecuadas, la URL en sí, e incluso la información confidencial que contiene, se filtrará a otros sitios. 
 * Recomendación:
@@ -132,6 +145,7 @@ Los navegadores admiten la política de referenciador desde 2014. Hoy en día, e
 
   https://www.acunetix.com/vulnerabilities/web/insecure-referrer-policy/
 # HTTP Cross-Origin
+
 ## Access-Control-Allow-Origin
 ## Cross-Origin-Opener-Policy
 ## Cross-Origin-Embedder-Policy
@@ -139,6 +153,6 @@ Los navegadores admiten la política de referenciador desde 2014. Hoy en día, e
 
 # HTTP header information disclosure
 ## Server
-##X-Powered-By
+## X-Powered-By
 ## X-AspNet-Version
 ## Public-Key-Pins (HPKP)
