@@ -147,12 +147,75 @@ Los navegadores admiten la política de referenciador desde 2014. Hoy en día, e
 # HTTP Cross-Origin
 
 ## Access-Control-Allow-Origin
+El encabezado `Access-Control-Allow-Origin` forma parte del mecanismo CORS (Cross-Origin Resource Sharing) y le indica al navegador qué orígenes distintos al propio tienen permiso para leer la respuesta de un recurso. Una configuración incorrecta, como el uso de un valor comodín (`*`) combinado con credenciales, o la reflexión dinámica del origen de la petición sin validación, puede permitir que sitios maliciosos lean datos sensibles de la aplicación en nombre de la víctima.
+* Recomendación:
+Definir una lista blanca explícita de orígenes confiables en lugar de usar `*`, especialmente cuando la respuesta incluye datos sensibles o se envían credenciales (`Access-Control-Allow-Credentials: true`). Validar el origen contra la lista blanca en el servidor antes de reflejarlo en la respuesta.
+`Access-Control-Allow-Origin: https://dominio-confiable.com`
+* Referencias
+  https://cwe.mitre.org/data/definitions/942.html
+  https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin
+
 ## Cross-Origin-Opener-Policy
+El encabezado `Cross-Origin-Opener-Policy` (COOP) controla si un documento comparte un mismo contexto de navegación de nivel superior (browsing context group) con ventanas abiertas desde otros orígenes. Sin esta protección, un sitio malicioso puede abrir la aplicación en una nueva pestaña y mantener una referencia a su objeto `window`, lo que habilita ataques como Cross-Origin window referencing y ciertos vectores de Spectre.
+* Recomendación:
+Establecer una política que aísle el contexto de navegación de orígenes no confiables.
+`Cross-Origin-Opener-Policy: same-origin`
+* Referencias
+  https://cwe.mitre.org/data/definitions/1021.html
+  https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Opener-Policy
+
 ## Cross-Origin-Embedder-Policy
+El encabezado `Cross-Origin-Embedder-Policy` (COEP) evita que el documento cargue recursos de otros orígenes que no otorguen explícitamente permiso mediante CORS o CORP. Sin este control, la aplicación puede quedar expuesta a ataques de tipo side-channel (como Spectre), ya que recursos cross-origin pueden cargarse sin restricción y quedar accesibles en el mismo proceso de renderizado.
+* Recomendación:
+Forzar que todos los recursos embebidos cuenten con autorización explícita de origen cruzado.
+`Cross-Origin-Embedder-Policy: require-corp`
+* Referencias
+  https://cwe.mitre.org/data/definitions/1021.html
+  https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Embedder-Policy
+
 ## Cross-Origin-Resource-Policy
+El encabezado `Cross-Origin-Resource-Policy` (CORP) le permite a un servidor indicar qué orígenes pueden incluir un recurso determinado (imágenes, scripts, etc.) mediante etiquetas como `<img>` o `<script>`. Sin esta cabecera, recursos sensibles pueden ser embebidos por sitios de terceros, facilitando ataques como filtración de información a través de canales laterales o abuso de recursos.
+* Recomendación:
+Restringir la carga del recurso únicamente al mismo origen o al mismo sitio, según corresponda.
+`Cross-Origin-Resource-Policy: same-origin`
+* Referencias
+  https://cwe.mitre.org/data/definitions/346.html
+  https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Resource-Policy
 
 # HTTP header information disclosure
+
+Los encabezados de respuesta HTTP pueden revelar información técnica sobre la infraestructura, el software y las versiones utilizadas por una aplicación. Esta información, aunque no representa una vulnerabilidad explotable por sí sola, facilita el reconocimiento por parte de un atacante, permitiéndole identificar componentes con vulnerabilidades conocidas (CVEs) y reducir el esfuerzo necesario para planear un ataque dirigido.
+
 ## Server
+El encabezado `Server` indica el software (y a menudo la versión) del servidor web que procesa la solicitud, por ejemplo `Apache/2.4.41` o `nginx/1.18.0`. Divulgar la versión específica permite a un atacante buscar vulnerabilidades conocidas asociadas a esa versión exacta.
+* Recomendación:
+Configurar el servidor para omitir el encabezado o mostrar únicamente el nombre genérico del software, sin número de versión ni sistema operativo.
+`Server: nginx`
+* Referencias
+  https://cwe.mitre.org/data/definitions/200.html
+  https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/01-Information_Gathering/02-Fingerprint_Web_Server
+
 ## X-Powered-By
+El encabezado `X-Powered-By` revela la tecnología de backend utilizada, como `PHP/7.4.3` o `ASP.NET`, incluyendo en muchos casos la versión exacta. Esta información facilita a un atacante identificar el stack tecnológico y buscar exploits públicos asociados a versiones específicas.
+* Recomendación:
+Eliminar este encabezado de las respuestas del servidor, ya que no aporta ningún valor funcional y solo expone información innecesaria.
+* Referencias
+  https://cwe.mitre.org/data/definitions/200.html
+  https://owasp.org/www-project-secure-headers/#x-powered-by
+
 ## X-AspNet-Version
+Este encabezado, específico de aplicaciones desarrolladas en ASP.NET, revela la versión exacta del framework utilizado. Al igual que otros encabezados de divulgación de información, permite a un atacante correlacionar la versión con vulnerabilidades públicas conocidas para ese framework.
+* Recomendación:
+Deshabilitar el envío de este encabezado a nivel de configuración de la aplicación (`web.config`), estableciendo `enableVersionHeader` en `false`.
+* Referencias
+  https://cwe.mitre.org/data/definitions/200.html
+  https://owasp.org/www-project-secure-headers/
+
 ## Public-Key-Pins (HPKP)
+`Public-Key-Pins` (HTTP Public Key Pinning) fue un mecanismo que permitía a un sitio especificar qué claves públicas de certificados TLS eran válidas, para prevenir ataques de intermediario mediante certificados fraudulentos. Este encabezado fue deprecado por los principales navegadores debido al alto riesgo de "auto-secuestro" (self-inflicted denial of service): una configuración incorrecta o la pérdida de la clave privada podía dejar un dominio completo inaccesible de forma permanente.
+* Recomendación:
+No implementar este encabezado, ya que está obsoleto y sin soporte en navegadores modernos. Como alternativa para reforzar la confianza en el certificado, se recomienda utilizar Certificate Transparency y CAA (Certification Authority Authorization) records en el DNS.
+* Referencias
+  https://cwe.mitre.org/data/definitions/295.html
+  https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Public-Key-Pins
+
